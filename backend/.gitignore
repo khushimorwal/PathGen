@@ -1,0 +1,4 @@
+node_modules
+
+# Contains secrets, never upload this file
+.env
