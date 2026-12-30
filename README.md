@@ -23,7 +23,7 @@ PathGen is a learning roadmap generator for IT skills. Write a goal like "I want
 ## How a roadmap is made
 
 1. The backend finds the topics in the user's goal (`backend/utils/findTopics.js`).
-2. It collects the resources of those topics in learning order (`backend/data/resources.js`).
+2. It collects the resources of those topics in learning order from MongoDB.
 3. It sends them to Gemini, which writes a weekly plan using only those resources.
 4. The roadmap is saved in MongoDB and shown to the user.
 
@@ -41,11 +41,12 @@ JWT_SECRET=a long random text
 GEMINI_API_KEY=your Gemini API key
 ```
 
-Start the backend (http://localhost:3000):
+Start the backend (http://localhost:3000). `npm run seed` saves the learning resources in your database, so you need it only once:
 
 ```bash
 cd backend
 npm install
+npm run seed
 npm run dev
 ```
 

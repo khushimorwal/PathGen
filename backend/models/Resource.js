@@ -23,6 +23,15 @@ const resourceSchema = new mongoose.Schema({
         type : String,
         required : true
     },
+    // Smaller part of the topic, for example "Indexes" inside MongoDB
+    subtopic : {
+        type : String
+    },
+    // Position in the learning order: 1 comes first.
+    // Roadmaps use only the resources that have an order.
+    order : {
+        type : Number
+    },
     level: {
         type : String,
         enum : ['beginner' , 'intermediate' , 'advanced'],

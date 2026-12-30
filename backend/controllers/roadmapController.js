@@ -4,7 +4,6 @@ const cosineSimilarity = require("../utils/cosineSimilarity");
 const getEmbedding = require("../utils/getEmbedding");
 const Roadmap = require("../models/Roadmap");
 const findTopics = require("../utils/findTopics");
-const learningResources = require("../data/resources");
 const { learningPaths } = require("../data/learningPaths");
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
@@ -37,9 +36,19 @@ const findTopResources = async (query, limit) => {
 const levelOrder = { beginner: 1, intermediate: 2, advanced: 3 };
 
 // The "Retrieval" part of RAG:
-// collects the resources of the chosen topics and puts them in learning order.
-const buildSteps = (topics) => {
+// collects the resources of the chosen topics from MongoDB and puts them in learning order.
+const buildSteps = async (topics) => {
   const steps = [];
+
+  // Any logged-in user can add a resource with the API, and it has no order.
+  // We skip those, so that nobody can change the roadmaps of other users.
+  const learningResources = await Resource.find({
+    topic: { $in: topics },
+    order: { $exists: true },
+  })
+    .select("title description url type topic subtopic level -_id")
+    .sort({ order: 1 })
+    .lean(); // lean() gives plain objects, we only need to read them
 
   for (const topic of topics) {
     const topicResources = learningResources.filter((r) => r.topic === topic);
@@ -154,7 +163,12 @@ const generateRoadmap = async (req, res) => {
     }
 
     // Step 2: collect the resources of those topics in learning order
-    const steps = buildSteps(topics);
+    const steps = await buildSteps(topics);
+
+    // This happens only if the resources were never saved in MongoDB (npm run seed)
+    if (steps.length === 0) {
+      return res.status(500).json({ message: "Resources are not available right now." });
+    }
 
     // Step 3: ask Gemini to write a weekly plan using those resources
     const response = await ai.models.generateContent({

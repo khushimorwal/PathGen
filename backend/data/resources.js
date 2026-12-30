@@ -1,5 +1,6 @@
 // All learning resources of PathGen.
-// To add a new resource, copy one block and change its values.
+// The app reads the resources from MongoDB. This file is only used to fill MongoDB.
+// To add a new resource, copy one block, change its values and run: npm run seed
 //
 // topic    -> must be a topic name from learningPaths.js
 // subtopic -> smaller part of the topic, used when the user asks for only one topic
